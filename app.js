@@ -1,4 +1,4 @@
-// Jayeds Writing: hash-routed reader. #/ home, #/book/<id>, #/read/<id>/<part number>.
+// Jayed's Writing: hash-routed reader. #/ home, #/book/<id>, #/read/<id>/<part number>.
 // Content lives in content/ and is edited through /admin (Sveltia CMS); build.js merges it into content/library.json.
 const AUTHOR = 'মো: জায়েদ খান';
 const app = document.getElementById('app');
@@ -67,7 +67,7 @@ function hero(b, onHome) {
 
 function home() {
   const featured = BOOKS.find(b => b.featured) || BOOKS[0];
-  document.title = 'Jayeds Writing — মো: জায়েদ খানের লেখা';
+  document.title = 'Jayed's Writing — মো: জায়েদ খানের লেখা';
   app.innerHTML = (featured ? hero(featured, true) : '') + `
   <section class="shelf wrap" aria-labelledby="shelf-h">
     <h2 id="shelf-h" class="section-title">সব বই</h2>
@@ -81,7 +81,7 @@ function home() {
 }
 
 function bookPage(b) {
-  document.title = `${b.title} — Jayeds Writing`;
+  document.title = `${b.title} — Jayed's Writing`;
   app.innerHTML = hero(b) + `
   <section class="parts wrap" aria-labelledby="parts-h">
     <h2 id="parts-h" class="section-title">পর্বসমূহ</h2>
