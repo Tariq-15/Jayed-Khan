@@ -97,10 +97,9 @@ function cover(b) {
 
 function hero(b, onHome) {
   const art = b.bg || b.cover; // no artwork of its own: the cover, blurred, stands in
-  const style = art ? esc(`background-image:url('${art}')`) : '';
   return `
-  <section class="hero${art ? '' : ' hero--plain'}"${b.bg ? ` style="${style}"` : ''}>
-    ${art && !b.bg ? `<div class="hero__blur" style="${style}"></div>` : ''}
+  <section class="hero${art ? '' : ' hero--plain'}">
+    ${art ? `<div class="hero__art${b.bg ? '' : ' hero__art--blur'}" style="${esc(`background-image:url('${art}')`)}"></div>` : ''}
     <div class="hero__inner wrap">
       <div class="hero__cover">${cover(b)}</div>
       <div class="hero__text">

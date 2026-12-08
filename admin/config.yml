@@ -2,7 +2,7 @@ backend:
   name: github
   repo: Tariq-15/Jayed-Khan
   branch: main
-site_url: https://jayed-writings.vercel.app
+site_url: https://jayeds-writings.vercel.app
 media_folder: images
 public_folder: images
 media_libraries:
