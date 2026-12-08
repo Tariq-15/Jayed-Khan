@@ -59,6 +59,8 @@ a { color: inherit; }
 
 /* Hero: the book's own artwork */
 .hero { position: relative; isolation: isolate; background: var(--ink) center 42% / cover no-repeat; }
+.hero { overflow: hidden; }
+.hero__blur { position: absolute; inset: -3rem; z-index: -2; background: center / cover; filter: blur(24px); }
 .hero::before {
   content: ""; position: absolute; inset: 0; z-index: -1;
   background:

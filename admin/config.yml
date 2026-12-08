@@ -32,7 +32,7 @@ collections:
       - { name: featured, label: Show at the top of the home page, hint: Turn this on for one book only. With none on, the newest book is shown., widget: boolean, required: false }
       - { name: blurb, label: Short description, hint: Two or three sentences shown under the title., widget: text }
       - { name: cover, label: Cover, hint: Portrait (3:4). Leave empty and the site makes a cover from the title., widget: image, required: false }
-      - { name: bg, label: Background artwork (optional), hint: Shown behind the title area on the book page and the home page., widget: image, required: false }
+      - { name: bg, label: Background artwork (optional), hint: Shown behind the title area on the book page and the home page. Leave empty to use a blurred copy of the cover., widget: image, required: false }
       - { name: accent, label: Accent colour (optional), hint: Sets the colour of this book's pages. Leave empty to take it from the cover., widget: color, required: false }
       - { name: note, label: Note on the book page (optional), hint: e.g. the বি.দ্র. disclaimer., widget: text, required: false }
       - { name: date, label: Date added, hint: Newest shows first on the shelf., widget: datetime, default: '{{now}}' }
