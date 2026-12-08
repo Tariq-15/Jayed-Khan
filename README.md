@@ -1,4 +1,4 @@
-# Jayed's Writing
+# Jayed's Writings
 
 The website for মো: জায়েদ খান's books, with a built-in editor (CMS) at `/admin`.
 
