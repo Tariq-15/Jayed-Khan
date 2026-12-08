@@ -67,7 +67,7 @@ function hero(b, onHome) {
 
 function home() {
   const featured = BOOKS.find(b => b.featured) || BOOKS[0];
-  document.title = "Jayed's Writings — মো: জায়েদ খানের লেখা";
+  document.title = "Jayed's Writings - জায়েদের লেখালেখি";
   app.innerHTML = (featured ? hero(featured, true) : '') + `
   <section class="shelf wrap" aria-labelledby="shelf-h">
     <h2 id="shelf-h" class="section-title">সব বই</h2>
