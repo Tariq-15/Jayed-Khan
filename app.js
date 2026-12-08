@@ -35,6 +35,60 @@ try {
   throw new Error('content/library.json could not be loaded');
 }
 
+// Page colours come from the open book's cover (its strongest hue), or from the book's accent colour if one is set.
+function toHsl(r, g, b) {
+  r /= 255; g /= 255; b /= 255;
+  const max = Math.max(r, g, b), d = max - Math.min(r, g, b), l = max - d / 2;
+  if (!d) return { h: 0, s: 0, l, d };
+  const h = max === r ? (g - b) / d + 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return { h: (h * 60) % 360, s: d / (1 - Math.abs(2 * l - 1)), l, d };
+}
+
+function mainColour(rgba) {
+  const bins = Array.from({ length: 24 }, () => ({ w: 0, h: 0, s: 0 }));
+  let total = 0;
+  for (let i = 0; i < rgba.length; i += 4) {
+    const { h, s, d } = toHsl(rgba[i], rgba[i + 1], rgba[i + 2]);
+    const bin = bins[Math.floor(h / 15)];
+    bin.w += d; bin.h += h * d; bin.s += s * d; total += d;
+  }
+  const top = bins.reduce((a, b) => (b.w > a.w ? b : a));
+  if (total / (rgba.length / 4) < 0.03) return { h: 0, s: 0 }; // black-and-white cover
+  return { h: Math.round(top.h / top.w), s: Math.min(0.85, top.s / top.w) };
+}
+
+async function coverColour(src) {
+  try {
+    const img = new Image();
+    img.src = src;
+    await img.decode();
+    const ctx = Object.assign(document.createElement('canvas'), { width: 48, height: 64 }).getContext('2d');
+    ctx.drawImage(img, 0, 0, 48, 64);
+    return mainColour(ctx.getImageData(0, 0, 48, 64).data);
+  } catch {
+    return null; // missing, or hosted elsewhere without CORS: keep the default theme
+  }
+}
+
+let themed;
+async function theme(b) {
+  themed = b;
+  const hex = b?.accent?.match(/^#([\da-f]{2})([\da-f]{2})([\da-f]{2})/i);
+  const c = hex ? toHsl(...hex.slice(1).map(x => parseInt(x, 16))) : b?.cover ? await coverColour(b.cover) : null;
+  if (themed !== b) return; // reader moved on while the cover was loading
+  const tone = (s, l) => `hsl(${c.h} ${Math.round(s * 100)}% ${l}%)`;
+  const soft = c && Math.min(c.s, 0.3);
+  const vars = {
+    '--accent': c && (hex ? b.accent : tone(c.s && Math.max(c.s, 0.55), 66)),
+    '--ink': c && tone(soft, 6), '--on-accent': c && tone(soft, 6), '--char': c && tone(soft, 10),
+    '--ash': c && tone(soft, 21), '--cinder': c && tone(soft * 0.6, 44),
+    '--smoke': c && tone(soft * 0.8, 68), '--bone': c && tone(soft, 91),
+  };
+  const root = document.documentElement.style;
+  for (const [name, value] of Object.entries(vars)) value ? root.setProperty(name, value) : root.removeProperty(name);
+  document.querySelector('meta[name="theme-color"]').content = vars['--ink'] || '#140e0b';
+}
+
 function cover(b) {
   if (b.cover) return `<img class="cover" src="${esc(b.cover)}" alt="${esc(b.title)} বইয়ের প্রচ্ছদ">`;
   return `<div class="cover cover--type" role="img" aria-label="${esc(b.title)} বইয়ের প্রচ্ছদ"${b.accent ? ` style="--accent:${esc(b.accent)}"` : ''}>
@@ -42,7 +96,7 @@ function cover(b) {
 }
 
 function hero(b, onHome) {
-  const style = [b.bg && `background-image:url('${b.bg}')`, b.accent && `--accent:${b.accent}`].filter(Boolean).join(';');
+  const style = b.bg ? `background-image:url('${b.bg}')` : '';
   return `
   <section class="hero${b.bg ? '' : ' hero--plain'}" style="${esc(style)}">
     <div class="hero__inner wrap">
@@ -124,10 +178,9 @@ async function reader(b, n) {
     body = 'এই পর্বটি লোড করা যায়নি। ইন্টারনেট সংযোগ দেখে পেজটি আবার লোড করুন।';
   }
   if (location.hash !== hash) return; // reader moved on while this part was loading
-  const accent = b.accent ? ` style="--accent:${esc(b.accent)}"` : '';
   document.title = `${p.title} — ${b.title}`;
   app.innerHTML = `
-  <div class="reader-bar"${accent}>
+  <div class="reader-bar">
     <div class="reader-bar__inner wrap">
       <a class="reader-bar__back" href="#/book/${b.id}">
         <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg>
@@ -140,7 +193,7 @@ async function reader(b, n) {
     </div>
     <div class="reader-bar__progress"></div>
   </div>
-  <article class="reader"${accent}>
+  <article class="reader">
     <header class="reader__head">
       <h1>${esc(p.title)}</h1>
       <p class="reader__meta"><span>${AUTHOR}</span><span>${bn(p.minutes)} মিনিটের পড়া</span></p>
@@ -173,6 +226,7 @@ addEventListener('scroll', () => {
 function route() {
   const [page, id, n] = location.hash.replace(/^#\/?/, '').split('/');
   const b = BOOKS.find(x => x.id === id);
+  theme((page === 'book' || page === 'read') && b || BOOKS.find(x => x.featured) || BOOKS[0]);
   if (page === 'read' && b?.parts[n - 1]) return reader(b, Number(n));
   if (page === 'book' && b) bookPage(b);
   else home();
@@ -182,6 +236,9 @@ function route() {
 addEventListener('hashchange', route);
 route();
 document.getElementById('year').textContent = bn(new Date().getFullYear());
+
+// Self-check for the cover colour: mostly grey with some blue is blue, all grey is neutral.
+console.assert(mainColour([90, 90, 90, 255, 20, 40, 220, 255]).h === 234 && mainColour([90, 90, 90, 255]).s === 0, 'mainColour');
 
 // Self-check for the text format, including what the CMS editor writes.
 console.assert(renderText('## ক\n\n————\n![খ](x.jpg)\nগ <b>') ===

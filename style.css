@@ -1,6 +1,6 @@
 /* Jayed's Writings
    System: Mozaic foundations (16px magic unit, 32/48/56px controls, 14/16/18px body, 4px radius, 3px focus ring).
-   Theme: taken from the তপ্ত প্রলয় cover, ruins in shadow lit by one ember sun. */
+   Theme: app.js recolours these from each book's cover; the values below (তপ্ত প্রলয়'s ember) are the fallback. */
 :root {
   --mu025: .25rem; --mu050: .5rem; --mu075: .75rem; --mu100: 1rem; --mu150: 1.5rem; --mu200: 2rem;
   --mu250: 2.5rem; --mu300: 3rem; --mu350: 3.5rem; --mu400: 4rem; --mu500: 5rem; --mu600: 6rem;
@@ -44,7 +44,7 @@ a { color: inherit; }
 .mc-button:hover { background: color-mix(in srgb, var(--accent) 82%, white); }
 .mc-button--l { min-height: var(--mu350); padding-inline: var(--mu200); font-size: 1.125rem; }
 .mc-button--bordered { background: transparent; color: var(--bone); border-color: var(--smoke); }
-.mc-button--bordered:hover { background: rgb(241 230 216 / .08); }
+.mc-button--bordered:hover { background: color-mix(in srgb, var(--bone) 8%, transparent); }
 .mc-button--square { width: var(--mu300); padding: 0; }
 .mc-button:disabled, .mc-button.is-disabled { color: var(--cinder); border-color: var(--ash); background: transparent; cursor: default; }
 
@@ -62,7 +62,7 @@ a { color: inherit; }
 .hero::before {
   content: ""; position: absolute; inset: 0; z-index: -1;
   background:
-    linear-gradient(90deg, rgb(20 14 11 / .9), rgb(20 14 11 / .55) 50%, rgb(20 14 11 / .1)),
+    linear-gradient(90deg, color-mix(in srgb, var(--ink) 90%, transparent), color-mix(in srgb, var(--ink) 55%, transparent) 50%, color-mix(in srgb, var(--ink) 10%, transparent)),
     linear-gradient(180deg, var(--ink), transparent 20%, transparent 70%, var(--ink));
 }
 .hero--plain::before {
@@ -85,7 +85,7 @@ a { color: inherit; }
 .tags { display: flex; flex-wrap: wrap; gap: var(--mu050); list-style: none; margin: 0 0 var(--mu150); padding: 0; }
 .tags li {
   display: inline-flex; align-items: center; min-height: var(--mu200); padding-inline: var(--mu075);
-  border: 1px solid var(--ash); border-radius: var(--radius); background: rgb(20 14 11 / .6);
+  border: 1px solid var(--ash); border-radius: var(--radius); background: color-mix(in srgb, var(--ink) 60%, transparent);
   font-size: .875rem; color: var(--smoke);
 }
 
@@ -97,7 +97,7 @@ a { color: inherit; }
   padding: 16% 8% 10%; text-align: center; border: 1px solid var(--ash);
   background:
     radial-gradient(70% 45% at 50% 38%, color-mix(in srgb, var(--accent) 26%, transparent), transparent 70%),
-    linear-gradient(165deg, #211d1c, #0b0909);
+    linear-gradient(165deg, var(--char), var(--ink));
 }
 .cover__title { font: 800 30cqi/1.1 var(--font); font-stretch: 75%; color: var(--accent); }
 .cover__author { font: 500 7cqi/1.2 var(--font); color: var(--bone); }
@@ -140,7 +140,7 @@ a { color: inherit; }
 /* Reader */
 .reader-bar {
   position: sticky; top: 0; z-index: 10;
-  background: rgb(20 14 11 / .92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--ash);
+  background: color-mix(in srgb, var(--ink) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--ash);
 }
 .reader-bar__inner { display: flex; align-items: center; justify-content: space-between; gap: var(--mu100); min-height: var(--mu400); }
 .reader-bar__back { display: inline-flex; align-items: center; gap: var(--mu025); min-height: var(--mu300); font: 600 1rem/1.3 var(--font); text-decoration: none; }
@@ -180,7 +180,7 @@ a { color: inherit; }
 /* Phones: 16px gutter, stacked hero, medium controls kept at 48px */
 @media (max-width: 720px) {
   .wrap { padding-inline: var(--mu100); }
-  .hero::before { background: linear-gradient(180deg, var(--ink), rgb(20 14 11 / .45) 20%, rgb(20 14 11 / .8) 55%, var(--ink)); }
+  .hero::before { background: linear-gradient(180deg, var(--ink), color-mix(in srgb, var(--ink) 45%, transparent) 20%, color-mix(in srgb, var(--ink) 80%, transparent) 55%, var(--ink)); }
   .hero--plain::before { background: radial-gradient(80% 40% at 50% 25%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 70%); }
   .hero__inner { grid-template-columns: 1fr; gap: var(--mu200); padding-block: var(--mu100) var(--mu400); }
   .hero__cover { width: min(62%, 15rem); justify-self: center; }

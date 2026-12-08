@@ -45,4 +45,4 @@ The site uses the Mozaic foundations from `DESIGN-adeo-mozaic.md` as plain CSS i
 - the 3px focus ring
 - the `mc-button` and `mc-quantity-selector` class names (the reader's font-size control)
 
-The font is Anek Bangla; book titles use its narrow width. The colours come from the তপ্ত প্রলয় cover.
+The font is Anek Bangla; book titles use its narrow width. Each book's pages take their colours from its cover; a book's accent colour overrides this. The home page follows the book shown at the top.
